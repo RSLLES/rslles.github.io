@@ -15,6 +15,9 @@ bib:
     year: 2026
     journal: "{{< venue ICLR >}}"
     url: "https://arxiv.org/pdf/2411.16085"
+math_macros:
+  - ["\\lr", "\\alpha"]
+  - ["\\wd", "\\beta"]
 ---
 
 Efficient and scalable optimization techniques are the driving force behind the recent success of deep learning methods, yet I had never taken the time to study them in details before.
@@ -33,7 +36,7 @@ $$
 The origins of gradient descent have been traced back to [Cauchy](https://en.wikipedia.org/wiki/Augustin-Louis_Cauchy) in the 19th century ({{< citep "lemarechal2012cauchy" >}}).
 The problem of {{< eqref "problem" >}} is solved sequentially, where each step moves a current estimate $\vtheta_k$ towards the opposite direction of the gradient:
 $$
-\vtheta_{k+1} = \vtheta_k - \lambda \nabla_\vtheta \Ls(\vtheta), \label{gd}
+\vtheta_{k+1} = \vtheta_k - \lr \nabla_\vtheta \Ls(\vtheta), \label{gd}
 $$
 where $\lambda \in \R_+^*$ is called the *learning rate*. 
 Gradient descent can be shown to converge to a *local minima* of $\Ls$, which is equivalent to the *global minima* for a convex function.   
