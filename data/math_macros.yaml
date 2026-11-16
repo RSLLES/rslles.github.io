@@ -12,6 +12,7 @@
 "\\dotprod": "\\left\\langle #1 \\,\\middle|\\, #2 \\right\\rangle"
 "\\frobenius": "\\left\\langle #1 \\,\\middle|\\, #2 \\right\\rangle_{\\mathcal{F}}"
 "\\frobeniusnorm": "\\norm{#1}_{\\mathcal{F}}"
+"\\hadamard": "\\odot"
 
 "\\argmax": "\\operatorname*{arg\\,max}"
 "\\argmin": "\\operatorname*{arg\\,min}"
@@ -27,11 +28,11 @@
 "\\sigmoid": "\\sigma"
 "\\softplus": "\\zeta"
 
-"\\normlzero": "L^0"
-"\\normlone": "L^1"
-"\\normltwo": "L^2"
-"\\normlp": "L^p"
-"\\normmax": "L^\\infty"
+"\\normlzero": "\\ell_0"
+"\\normlone": "\\ell_1"
+"\\normltwo": "\\ell_2"
+"\\normlp": "\\ell_p"
+"\\normmax": "\\ell_\\infty"
 
 "\\cst": "\\text{cst}"
 "\\parents": "Pa"
