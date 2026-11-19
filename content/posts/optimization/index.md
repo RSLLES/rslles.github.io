@@ -264,9 +264,9 @@ AdamW ({{< citep "loshchilov2017decoupled" >}}) appeared a few years later to co
 $$
 \begin{alignedat}{2}
 &\vdots
-&& \enspace \text{// exactly Adam} \\
+&& \enspace \text{// Adam until update} \\
 [\param_{t+1}]_i &= [\param_t]_i - \lr \left( \frac{[\tilde \vm_t]_i}{\sqrt{[\tilde \vv_t ]_i}} + \wd \param_t \right).
-&& \enspace \text{// update with w.d.}
+&& \enspace \text{// weight decay update}
 \end{alignedat}
 \label{adam}
 $$
@@ -274,6 +274,21 @@ At the time of writing this post, AdamW's almost ubiquotous in the domain, and c
 
 ## Element-wise to matrix-aware: Muon
 But a raising challenger to AdamW --- especially in the LLM community --- is slowly showing up.
-The contester, named **Muon** and proposed by {{< citet "jordan2024muon" >}}, brings a new idea to the table:
+The contester, named **Muon**, has been proposed by {{< citet "jordan2024muon" >}}, and brings a new idea to the table:
 **not all weights are independent.** 
 Some are tightly related to each other as they belong to a shared, single object: **their matrix**. 
+
+We've seen that Adam performance for LLMs can be explained through its sign descent behavior.
+It keeps directions, not magnitude.
+For a matrix $\mM$, we can use singular values decomposition to write it as $\mM= \mU \mSigma \mV^T$, where $\mU$ and $\mV$ are unitary matrix (i.e. the directions) and $\mSigma$ is a rectangular diagonal matrix with the singular values (i.e. the magnitudes).
+
+Hence, if we interprete the parameters $\param$ as a flatten matrix $\Param$, then it's gradient $\nabla \Ls(\param)$ can also be interpreted as a matrix.
+Applying the direction vs magnitude interpretation of sign gradient descent ({{< eqref "signdescent" >}}) would then creates:
+$$
+\begin{alignedat}{2}
+\mU_t, \mSigma_t, \mV_t &= \operatorname{SVD}\left( \operatorname{as\_matrix}\left( \nabla \Ls(\param_t) \right) \right), \\
+\param_{t+1} &= \param_t - \operatorname{as\_vector}\left( \lr \mU_t \mV_t^T \right).
+\end{alignedat}
+\label{muonsimple}
+$$
+In other words, we've replace the per-element $\sign$ with swapping $\mSigma_t$ by $I$ in the SVD of the "gradient" of the matrix of weights $\Param$!
