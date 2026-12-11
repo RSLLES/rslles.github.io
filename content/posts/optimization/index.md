@@ -1,6 +1,7 @@
 ---
 title: "A high-level view of optimizers for deep learning"
 date: 2026-11-29
+lastmod: 2026-12-11
 draft: false
 bib:
   - id: "tikhonov1943stability"
@@ -63,12 +64,24 @@ bib:
     title: "Preconditioned Spectral Descent for Deep Learning"
     url: "https://proceedings.neurips.cc/paper_files/paper/2015/hash/f50a6c02a3fc5a3a5d4d9391f05f3efc-Abstract.html"
     year: 2015
+  - id: "andrychowicz2016learning"
+    author: "Andrychowicz, Marcin and Denil, Misha and Gómez Colmenarejo, Sergio and Hoffman, Matthew W and Pfau, David and Schaul, Tom and Shillingford, Brendan and De Freitas, Nando"
+    journal: "{{< venue NeurIPS >}}"
+    title: "Learning to learn by gradient descent by gradient descent"
+    url: "https://arxiv.org/pdf/1606.04474"
+    year: 2016
   - id: "loshchilov2017decoupled"
     author: "Loshchilov, Ilya and Hutter, Frank"
     journal: "{{< venue ICLR >}}"
     title: "Decoupled Weight Decay Regularization"
     url: "https://arxiv.org/pdf/1711.05101"
     year: 2019
+  - id: "metz2022velo"
+    author: "Metz, Luke and Harrison, James and Freeman, C. Daniel and Merchant, Amil and Beyer, Lucas and Bradbury, James and Agarwal, Naman and Poole, Ben and Mordatch, Igor and Roberts, Adam and Sohl-Dickstein, Jascha"
+    journal: "{{< venue arXiv >}}"
+    title: "VeLO: Training Versatile Learned Optimizers by Scaling Up"
+    url: "https://arxiv.org/pdf/2211.09760"
+    year: 2022
   - id: "d2024we"
     author: "D'Angelo, Francesco and Andriushchenko, Maksym and Varre, Aditya and Flammarion, Nicolas"
     journal: "{{< venue NeurIPS >}}"
@@ -105,6 +118,18 @@ bib:
     title: "Implicit Bias of Spectral Descent and Muon on Multiclass Separable Data"
     url: "https://arxiv.org/pdf/2502.04664"
     year: 2025
+  - id: "moudgil2026celo2"
+    author: "Moudgil, Abhinav and Knyazev, Boris and Belilovsky, Eugene"
+    journal: "{{< venue ICLR >}}"
+    title: "Celo2: Towards Learned Optimization Free Lunch"
+    url: "https://arxiv.org/pdf/2602.19142"
+    year: 2026
+  - id: "zhou2026nedo"
+    author: "Zhou, Jingyu and Zhou, Chenyang and Cao, Junjie and Macklin, Miles and Chen, Anka He"
+    journal: "Preprint"
+    title: "Neural Deformable Optimizer"
+    url: "https://zhoujingyu.com/nedo/"
+    year: 2026
 
 math_macros:
   - ["\\param", "\\vw"]
@@ -327,8 +352,8 @@ In words, instead of taking the element-wise $\sign$, we replace $\mSigma_t$ wit
 This algorithm is called Spectral Descent ({{< citep "carlson2015preconditioned" >}}).
 
 Obviously, computing the SVD is a major computational bottleneck.
-Muon brings two things: it replaces exact orthogonalization with a few steps (typically 5) of the [Newton–Schulz](https://en.wikipedia.org/wiki/Matrix_sign_function#Newton%E2%80%93Schulz_iteration) algorithm (an application of [Newton's method](https://en.wikipedia.org/wiki/Newton's_method) to orthogonalization), and adds back our old friend: momentum!
-By the way, Muon stands for *MomentUm Orthogonalized by Newton–Schulz*, so everything is in the name.
+Muon brings two things: it replaces exact orthogonalization with a few steps (typically 5) of the [Newton-Schulz](https://en.wikipedia.org/wiki/Matrix_sign_function#Newton%E2%80%93Schulz_iteration) algorithm (an application of [Newton's method](https://en.wikipedia.org/wiki/Newton's_method) to orthogonalization), and adds back our old friend: momentum!
+By the way, Muon stands for *MomentUm Orthogonalized by Newton-Schulz*, so everything is in the name.
 
 For a matrix parameter $\Param \in \R^{m \times n}$, flattened into a vector $\param$, a modern implementation of Muon is
 $$
@@ -344,10 +369,45 @@ $$
 \end{alignedat}
 \label{muon}
 $$
-where the $\operatorname{NewtonSchulz}_5$ routine is not the classical Newton–Schulz iteration, but $5$ iterations with tuned coefficients (it's not exact, but fast and good enough).
+where the $\operatorname{NewtonSchulz}_5$ routine is not the classical Newton-Schulz iteration, but $5$ iterations with tuned coefficients (it's not exact, but fast and good enough).
 The version above comes from {{< citet "liu2025muon" >}}, who also add weight decay and make Muon's update scale compatible with AdamW's.
 Indeed, Muon is typically paired with AdamW: the former handles the hidden-layer matrices, the latter the rest (embeddings, output head, normalization parameters).
 In their implementation, the orthogonalized update $\mO_t$ has an RMS of $1/\sqrt{\max(m,n)}$, so the factor $0.2 \sqrt{\max(m,n)}$ rescales it to an RMS of $0.2$: a hand-tuned coefficient that empirically matches the typical RMS of AdamW's updates.
+
+## Learning to optimize: VeLO
+I couldn't help but finish this post with what I believe to be the extreme version of this work:
+what if, instead of building handcrafted rules on top of GD with custom schedulers and everything, we could *learn an optimizer*?
+In other words, what if we write the update scheme as 
+$$
+\param_{t+1} = \param_t - g_\theta \left( \param_t, \dots, \param_0, \nabla \Ls(\param_t), \dots, \nabla \Ls(\param_0)\right)
+\label{metaopt}
+$$
+with a pre-learned $g_\theta$?
+
+To the best of my knowledge, the modern form of this research area was popularized by {{< citet "andrychowicz2016learning" >}}.
+As of 2026, the established champion is VeLO ({{< citep "metz2022velo" >}}), a large-scale attempt by Google.
+There, $g_\theta$ is a small neural network that takes many things (momentum, second-moment, loss averages, LSTM hidden states, ...), and is trained by unrolling the optimization process for many different tasks and initializations:
+$$
+\Ls_\text{meta}(\theta) = \E_{\Ls \sim \text{tasks}, \param_0 \sim p_0} \left[ \Ls(\param_T) \right]
+\; \text{where} \;
+\param_{t+1} = \param_t - g_\theta(\dots),
+\label{velo}
+$$
+for all $t$ in $\{0, \dots, T-1\}$.
+The authors report that VeLO matches or outperforms tuned Adam, but falls behind beyond about 500M parameters or 200K steps and comes with a significant compute and memory cost.
+At the time of writing, a promising newcomer is Celo2 ({{< citep "moudgil2026celo2" >}}), which seems to outperform VeLO and works with large models (trained a 1.3B LLM), at the cost of $5 \times$ SGD's memory (vs $3 \times$ for Adam). 
+Interestingly, like Muon, it integrates the Newton-Schulz algorithm.
+
+Generalization of $g_\theta$ to unseen tasks is the big challenge in this research area. 
+But for specific problems where the domain is known, it has shown great performance improvement.
+For example, a recent success appeared in cloth simulation: in this domain, simulating the next state requires solving an energy minimization problem, typically with a classical solver ([Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method_in_optimization), [L-BFGS](https://en.wikipedia.org/wiki/Limited-memory_BFGS), and others).
+{{< citet "zhou2026nedo" >}} have proposed to tackle it via a learned optimizer, pre-trained with
+$$
+\Ls_\text{meta}(\theta) = \E_{\param \sim \text{states already visited}} \left[ \Ls \left( \param - g_\theta \left( \dots \right) \right) \right],
+\label{nedo}
+$$
+where $\Ls$ is their energy term.
+It has made the whole pipeline way faster with impressive results.
 
 ## Conclusion
 
