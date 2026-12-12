@@ -1,4 +1,7 @@
 <head>
+    {{- /* Fetch the above-the-fold faces alongside the stylesheet, not after it. URLs must match fonts.css; fonts are CORS requests, so crossorigin is required even on the same origin. */ -}}
+    <link rel="preload" href="/fonts/libron/Libron-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/libron/Libron-Bold.woff2" as="font" type="font/woff2" crossorigin>
     {{ $noop := .WordCount }}
     {{ if .Page.Store.Get "hasMath" }}
     {{- /* Link the stylesheet of the exact KaTeX version this Hugo renders math with. */ -}}

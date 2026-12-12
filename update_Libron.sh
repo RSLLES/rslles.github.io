@@ -18,7 +18,7 @@ curl -sfL -o "$TMP/Libron_Web.zip" "https://github.com/$REPO/releases/download/$
 curl -sfL -o "$TMP/LICENSE" "https://raw.githubusercontent.com/$REPO/$TAG/LICENSE"
 unzip -q -j "$TMP/Libron_Web.zip" -d "$TMP/fonts"
 
-# assets/css/extended/fonts.css references these exact file names
+# assets/css/extended/fonts.css and layouts/partials/extend_head.html reference these exact file names
 for FONT in $FONTS; do
 	if [[ ! -f "$TMP/fonts/$FONT" ]]; then
 		echo "Error: $FONT missing from Libron_Web.zip ($TAG); check fonts.css"
