@@ -5,3 +5,9 @@
     line-height: 1;
     color: var(--primary);
 }
+
+/* Decoy inside the email address for harvesters that ignore CSS.
+   Must be display: none so it is also skipped by copy-paste and screen readers. */
+.social-icon-Email .social-text span {
+    display: none;
+}

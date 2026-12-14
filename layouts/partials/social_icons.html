@@ -9,7 +9,7 @@
 
         {{/* The Text (Only renders if 'text' is present in config) */}}
         {{- if .text }}
-        <span class="social-text">{{ .text }}</span>
+        <span class="social-text">{{ .text | safeHTML }}</span>
         {{- end }}
     </a>
     {{- end }}

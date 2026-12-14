@@ -23,7 +23,7 @@ params:
   socialIcons:
     - name: "Email"
       url: "mailto:Loading..."
-      text: "Loading..."
+      text: 'contact@<span>null.</span>romainseailles.fr'
     - name: "Github"
       url: "https://github.com/RSLLES"
       text: "RSLLES"

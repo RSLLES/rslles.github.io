@@ -13,13 +13,6 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     emails.forEach(function (email) {
-        // Text
-        const text = email.querySelector('.social-text');
-        if (text) {
-            text.textContent = text_conversion(text.textContent);
-        }
-
-        // Href
         email.setAttribute('href', text_conversion(email.getAttribute('href')));
     });
 });
